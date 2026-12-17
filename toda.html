@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>תודה רבה על תרומתך! | בית חב״ד צור יצחק</title>
+<style>
+  :root{--bg:#f4f4f5;--card:#ffffff;--ink:#18181b;--gold:#96690f;--gold-bright:#c9971c;--line:#e4e4e7}
+  @media (prefers-color-scheme:dark){:root{--bg:#121212;--card:#1c1c1e;--ink:#f4f4f5;--gold:#e0aa3e;--gold-bright:#e0aa3e;--line:#333338}}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;min-height:100svh;display:flex;align-items:center;justify-content:center;padding:20px 16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:24px;max-width:560px;width:100%;padding:48px 24px 44px;text-align:center}
+  .v{font-size:7rem;line-height:1;color:var(--gold-bright);font-weight:800;animation:pulse 1.6s ease-in-out infinite;display:inline-block}
+  @keyframes pulse{0%,100%{transform:scale(1)}50%{transform:scale(1.18)}}
+  @media (prefers-reduced-motion:reduce){.v{animation:none}}
+  h1{margin:18px 0 0;font-size:clamp(1.8rem,6vw,2.6rem);line-height:1.2}
+  .bubble{display:inline-block;margin-top:22px;background:var(--gold);color:#fff;font-weight:700;font-size:1.1rem;padding:10px 26px;border-radius:999px}
+  canvas{position:fixed;inset:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="confetti" aria-hidden="true"></canvas>
+<main class="card">
+  <div class="v" aria-hidden="true">✓</div>
+  <h1>תודה רבה על תרומתך!</h1>
+  <div><span class="bubble">התרומה התקבלה בהצלחה</span></div>
+</main>
+<script>
+(function(){
+  var c=document.getElementById('confetti'),x=c.getContext('2d'),parts=[],colors=['#c9971c','#96690f','#7a1f2b','#e0aa3e','#f4d47c'];
+  function size(){c.width=innerWidth;c.height=innerHeight}
+  size();addEventListener('resize',size);
+  for(var i=0;i<140;i++)parts.push({x:Math.random()*c.width,y:-20-Math.random()*c.height*0.6,w:6+Math.random()*6,h:8+Math.random()*8,vy:2+Math.random()*3,vx:-1.5+Math.random()*3,r:Math.random()*Math.PI,vr:-0.1+Math.random()*0.2,col:colors[i%colors.length]});
+  var start=Date.now();
+  (function tick(){
+    x.clearRect(0,0,c.width,c.height);
+    var alive=false;
+    parts.forEach(function(p){
+      p.y+=p.vy;p.x+=p.vx;p.r+=p.vr;
+      if(p.y<c.height+30)alive=true;
+      x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.col;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore();
+    });
+    if(alive&&Date.now()-start<7000)requestAnimationFrame(tick);else x.clearRect(0,0,c.width,c.height);
+  })();
+})();
+</script>
+</body>
+</html>
