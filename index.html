@@ -160,6 +160,7 @@
   footer{margin-top:30px;color:var(--muted);text-align:center}
   footer .thanks{margin:0 0 4px;color:var(--ink);font-size:1.25rem;font-weight:800}
   footer p{margin:0}
+.ded-opts{display:grid;gap:8px;margin:10px 0}.ded-opt{display:flex;gap:8px;align-items:center;border:1px solid #d4d4d8;border-radius:12px;padding:10px 12px;cursor:pointer;background:#fff}.ded-opt input{width:18px;height:18px;accent-color:#96690f}textarea:disabled{opacity:.45}
 </style>
 </head>
 <body>
@@ -210,7 +211,12 @@
 
     <section class="step">
       <h2>2. נוסח ההקדשה</h2>
-      <p class="hint">כתבו את הנוסח בדיוק כפי שתרצו שיופיע בסידורים שבחרתם.</p>
+      <p class="hint">כתבו את הנוסח בדיוק כפי שתרצו שיופיע בסידורים שבחרתם, או בחרו אחת מהאפשרויות:</p>
+      <div class="ded-opts">
+        <label class="ded-opt"><input type="radio" name="dedMode" value="text" checked> עם הקדשה — אכתוב את הנוסח</label>
+        <label class="ded-opt"><input type="radio" name="dedMode" value="none"> ללא הקדשה</label>
+        <label class="ded-opt"><input type="radio" name="dedMode" value="consult"> מעוניין/ת להתייעץ בנוסח ההקדשה</label>
+      </div>
       <textarea id="dedication" rows="3" maxlength="300" placeholder="לדוגמה:&#10;לעילוי נשמת … ז״ל&#10;נתרם על ידי משפחת …"></textarea>
       <p class="error" id="dedicationError">נא לכתוב את נוסח ההקדשה לפני המעבר לתשלום.</p>
       <p class="preview-label">כך תיראה ההקדשה (90 ₪ לסידור):</p>
@@ -273,6 +279,7 @@
   var payBtn = document.getElementById("payBtn");
   var payError = document.getElementById("payError");
 
+  function dedMode(){var r=document.querySelector('input[name="dedMode"]:checked');return r?r.value:"text";}
   function totalQty() { return qty.sticker + qty.gold; }
   function totalAmount() { return qty.sticker * PRICES.sticker + qty.gold * PRICES.gold; }
   function money(n) { return n.toLocaleString("he-IL") + " ₪"; }
@@ -320,7 +327,7 @@
     var comment =
       "תרומת סידורים לבית חב״ד צור יצחק: " + parts.join("; ") +
       ". סה״כ " + qtyWord(totalQty()) + ", לתשלום " + money(totalAmount()) +
-      ". נוסח ההקדשה: " + cleanText;
+      (dedMode()==="none" ? ". ללא הקדשה." : dedMode()==="consult" ? ". מעוניין/ת להתייעץ בנוסח ההקדשה." + (cleanText ? " נוסח ראשוני: " + cleanText : "") : ". נוסח ההקדשה: " + cleanText);
     return "https://nedar.im/VSTr?Amount=" + encodeURIComponent(totalAmount()) +
       "&Comment=" + encodeURIComponent(comment);
   }
@@ -392,7 +399,8 @@
       ? "מעבר לתשלום · " + money(totalAmount())
       : "מעבר לתשלום";
     payBtn.href = paymentHref();
-    if (totalQty() > 0 && dedication.value.trim()) {
+    dedication.disabled = dedMode()==="none";
+    if (totalQty() > 0 && (dedMode()!=="text" || dedication.value.trim())) {
       payError.classList.remove("show");
     }
   }
@@ -414,7 +422,7 @@
       qtyError.scrollIntoView({ block: "center" });
       return;
     }
-    if (!dedication.value.trim()) {
+    if (dedMode()==="text" && !dedication.value.trim()) {
       event.preventDefault();
       dedication.classList.add("invalid");
       dedicationError.classList.add("show");
@@ -428,6 +436,8 @@
     payBtn.href = paymentHref();
   });
 
+  var dedRadios=document.querySelectorAll('input[name="dedMode"]');
+  for(var r=0;r<dedRadios.length;r++){dedRadios[r].addEventListener("change",function(){dedication.classList.remove("invalid");dedicationError.classList.remove("show");render();});}
   render();
 })();
 </script>
